@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan{% endblock %}
+{% block page_title %}Tổng quan{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><p class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</p><h1>Xin chào, {{ current_user.username }} <span class="wave">✦</span></h1><p class="muted">Theo dõi tình hình kho hàng của bạn tại đây.</p></div><a class="button primary" href="{{ url_for('main.new_movement') }}">＋ Tạo phiếu kho</a></div>
+<section class="stat-grid">
+  <article class="stat-card"><div class="stat-icon indigo">▤</div><div><span>Mặt hàng đang quản lý</span><strong>{{ total_products }}</strong><small>mặt hàng hoạt động</small></div></article>
+  <article class="stat-card"><div class="stat-icon green">▧</div><div><span>Tổng lượng tồn</span><strong>{{ total_quantity|quantity }}</strong><small>trên tất cả kho</small></div></article>
+  <article class="stat-card"><div class="stat-icon orange">⌂</div><div><span>Kho đang hoạt động</span><strong>{{ total_warehouses }}</strong><small>địa điểm lưu trữ</small></div></article>
+  <article class="stat-card"><div class="stat-icon red">!</div><div><span>Cảnh báo tồn thấp</span><strong>{{ low_stock_count }}</strong><small>mặt hàng cần chú ý</small></div></article>
+</section>
+<section class="content-grid">
+  <article class="panel"><div class="panel-heading"><div><h2>⚠ Cần nhập thêm hàng</h2><p>Cảnh báo khi tồn tổng dưới 5 hoặc dưới mức riêng của mặt hàng</p></div><a class="text-link" href="{{ url_for('main.inventory') }}">Xem tồn kho →</a></div>
+  {% if low_stock %}<div class="table-wrap"><table><thead><tr><th>Mặt hàng</th><th>Mã hàng</th><th>Tồn hiện tại</th><th>Ngưỡng cảnh báo</th><th>Trạng thái</th></tr></thead><tbody>{% for product, on_hand, alert_level in low_stock %}<tr><td class="strong">{{ product.name }}</td><td><span class="code">{{ product.sku }}</span></td><td>{{ on_hand|quantity }} {{ product.unit }}</td><td>{{ alert_level|quantity }} {{ product.unit }}</td><td><span class="badge danger">Tồn thấp</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><span>✓</span><strong>Tồn kho ổn định</strong><p>Chưa có mặt hàng nào dưới ngưỡng cảnh báo.</p></div>{% endif %}</article>
+  <article class="panel"><div class="panel-heading"><div><h2>Giao dịch gần đây</h2><p>Các hoạt động kho mới nhất</p></div><a class="text-link" href="{{ url_for('main.movements') }}">Tất cả →</a></div>
+  {% if recent %}<div class="activity-list">{% for item in recent %}<div class="activity-item"><div class="activity-icon {{ 'green' if item.kind in ['receipt','adjustment_in'] else 'blue' if item.kind == 'transfer' else 'orange' }}">{{ '↓' if item.kind in ['receipt','adjustment_in'] else '⇄' if item.kind == 'transfer' else '↑' }}</div><div class="activity-main"><strong>{{ item.product.name }}</strong><small>{{ movement_labels[item.kind] }} · {{ item.reference }}</small></div><div class="activity-qty">{{ item.quantity|quantity }}<small>{{ item.created_at.strftime('%H:%M %d/%m') }}</small></div></div>{% endfor %}</div>{% else %}<div class="empty-state"><span>◷</span><strong>Chưa có giao dịch</strong><p>Các phiếu kho sẽ xuất hiện tại đây.</p></div>{% endif %}</article>
+</section>
+{% endblock %}

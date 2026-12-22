@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Tạo phiếu kho{% endblock %}{% block page_title %}Tạo phiếu kho{% endblock %}
+{% block content %}<div class="page-heading"><div><p class="eyebrow">NGHIỆP VỤ KHO</p><h1>Tạo phiếu kho</h1><p class="muted">Ghi nhận nhập, xuất, chuyển kho và điều chỉnh sau kiểm kê.</p></div><a class="button secondary" href="{{ url_for('main.movements') }}">Lịch sử phiếu →</a></div><section class="panel form-panel movement-panel"><form method="post" id="movement-form" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Loại nghiệp vụ *<select name="kind" id="movement-kind" required>{% for kind, label in movement_labels.items() %}<option value="{{ kind }}">{{ label }}</option>{% endfor %}</select></label><label>Mặt hàng *<select name="product_id" id="product-select" required><option value="">Chọn mặt hàng</option>{% for product in products %}<option value="{{ product.id }}">{{ product.sku }} — {{ product.name }}</option>{% endfor %}</select></label><label>Số lượng *<input name="quantity" type="number" min="0.001" step="0.001" required placeholder="0.000"></label><label id="source-field">Kho xuất<select name="from_warehouse_id" id="source-select"><option value="">Chọn kho xuất</option>{% for warehouse in warehouses %}<option value="{{ warehouse.id }}">{{ warehouse.code }} — {{ warehouse.name }}</option>{% endfor %}</select></label><label id="destination-field">Kho nhận<select name="to_warehouse_id" id="destination-select"><option value="">Chọn kho nhận</option>{% for warehouse in warehouses %}<option value="{{ warehouse.id }}">{{ warehouse.code }} — {{ warehouse.name }}</option>{% endfor %}</select></label><label>Đối tác<select name="contact_id"><option value="">Không chọn</option>{% for contact in contacts %}<option value="{{ contact.id }}">{{ 'NCC' if contact.kind == 'supplier' else 'KH' }} — {{ contact.name }}</option>{% endfor %}</select></label><label class="wide">Ghi chú<textarea name="note" rows="3" maxlength="500" placeholder="Thông tin bổ sung cho phiếu"></textarea></label><div class="form-actions"><button class="button primary">Ghi nhận giao dịch</button><a class="button secondary" href="{{ url_for('main.dashboard') }}">Hủy</a></div></form></section><script>
+const kindSelect = document.getElementById('movement-kind');
+const sourceField = document.getElementById('source-field');
+const destinationField = document.getElementById('destination-field');
+const sourceSelect = document.getElementById('source-select');
+const destinationSelect = document.getElementById('destination-select');
+function updateMovementFields() {
+  const kind = kindSelect.value;
+  const needsSource = ['issue', 'transfer', 'adjustment_out'].includes(kind);
+  const needsDestination = ['receipt', 'transfer', 'adjustment_in'].includes(kind);
+  sourceField.hidden = !needsSource;
+  destinationField.hidden = !needsDestination;
+  sourceSelect.required = needsSource;
+  destinationSelect.required = needsDestination;
+}
+kindSelect.addEventListener('change', updateMovementFields);
+updateMovementFields();
+document.getElementById('movement-form').addEventListener('submit', (event) => {
+  const product = document.getElementById('product-select').selectedOptions[0]?.textContent;
+  const source = sourceSelect.selectedOptions[0]?.textContent;
+  const destination = destinationSelect.selectedOptions[0]?.textContent;
+  const details = [
+    `Nghiệp vụ: ${kindSelect.selectedOptions[0].textContent}`,
+    `Mặt hàng: ${product}`,
+    `Số lượng: ${event.currentTarget.elements.quantity.value}`,
+    source && !source.startsWith('Chọn kho') ? `Kho xuất: ${source}` : '',
+    destination && !destination.startsWith('Chọn kho') ? `Kho nhận: ${destination}` : '',
+  ].filter(Boolean).join('\n');
+  if (!window.confirm(`Bạn có chắc chắn muốn ghi nhận giao dịch này?\n\n${details}`)) {
+    event.preventDefault();
+  }
+});
+</script>{% endblock %}

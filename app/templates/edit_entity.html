@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Sửa dữ liệu{% endblock %}
+{% block page_title %}Sửa dữ liệu{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">CHỈNH SỬA</p><h1>
+    {% if entity_type == 'product' %}Mặt hàng{% elif entity_type == 'category' %}Nhóm hàng{% elif entity_type == 'warehouse' %}Kho lưu trữ{% elif entity_type == 'contact' %}Đối tác{% else %}Tài khoản{% endif %}
+  </h1><p class="muted">Cập nhật thông tin rồi lưu thay đổi.</p></div>
+</div>
+<section class="panel form-panel movement-panel">
+  <form method="post" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if entity_type == 'product' %}
+      <label>Mã hàng *<input name="sku" value="{{ item.sku }}" maxlength="80" required></label>
+      <label>Tên mặt hàng *<input name="name" value="{{ item.name }}" maxlength="180" required></label>
+      <label>Đơn vị tính<input name="unit" value="{{ item.unit }}" maxlength="40" required></label>
+      <label>Nhóm hàng<select name="category_id"><option value="">Chưa phân nhóm</option>{% for category in categories %}<option value="{{ category.id }}" {% if item.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+      <label>Mức tồn tối thiểu<input name="min_stock" type="number" min="0" step="0.001" value="{{ item.min_stock }}" required></label>
+    {% elif entity_type == 'category' %}
+      <label>Tên nhóm hàng *<input name="name" value="{{ item.name }}" maxlength="120" required></label>
+      <label>Ghi chú<input name="note" value="{{ item.note or '' }}" maxlength="255"></label>
+    {% elif entity_type == 'warehouse' %}
+      <label>Mã kho *<input name="code" value="{{ item.code }}" maxlength="40" required></label>
+      <label>Tên kho *<input name="name" value="{{ item.name }}" maxlength="120" required></label>
+      <label class="wide">Địa chỉ / vị trí<input name="location" value="{{ item.location or '' }}" maxlength="255"></label>
+    {% elif entity_type == 'contact' %}
+      <label>Tên đối tác *<input name="name" value="{{ item.name }}" maxlength="160" required></label>
+      <label>Loại đối tác<select name="kind"><option value="supplier" {% if item.kind == 'supplier' %}selected{% endif %}>Nhà cung cấp</option><option value="customer" {% if item.kind == 'customer' %}selected{% endif %}>Khách hàng</option></select></label>
+      <label>Số điện thoại<input name="phone" value="{{ item.phone or '' }}" maxlength="40"></label>
+      <label>Email<input name="email" type="email" value="{{ item.email or '' }}" maxlength="120"></label>
+      <label class="wide">Địa chỉ<input name="address" value="{{ item.address or '' }}" maxlength="255"></label>
+    {% else %}
+      <label>Tên đăng nhập *<input name="username" value="{{ item.username }}" maxlength="80" required></label>
+      <label>Vai trò<select name="role"><option value="staff" {% if item.role == 'staff' %}selected{% endif %}>Nhân viên kho</option><option value="admin" {% if item.role == 'admin' %}selected{% endif %}>Quản trị viên</option></select></label>
+      <label>Trạng thái<select name="active"><option value="1" {% if item.active %}selected{% endif %}>Đang hoạt động</option><option value="0" {% if not item.active %}selected{% endif %}>Đã khóa</option></select></label>
+      <label>Mật khẩu mới (để trống nếu không đổi)<input name="new_password" type="password" minlength="12" autocomplete="new-password"></label>
+    {% endif %}
+    <div class="form-actions"><button class="button primary">Lưu thay đổi</button>
+      {% if entity_type == 'product' %}<a class="button secondary" href="{{ url_for('main.products') }}">Hủy</a>
+      {% elif entity_type == 'category' %}<a class="button secondary" href="{{ url_for('main.categories') }}">Hủy</a>
+      {% elif entity_type == 'warehouse' %}<a class="button secondary" href="{{ url_for('main.warehouses') }}">Hủy</a>
+      {% elif entity_type == 'contact' %}<a class="button secondary" href="{{ url_for('main.contacts') }}">Hủy</a>
+      {% else %}<a class="button secondary" href="{{ url_for('main.users') }}">Hủy</a>{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

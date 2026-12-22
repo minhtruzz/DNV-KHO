@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập{% endblock %}
+{% block content %}
+<section class="login-card">
+  <img class="login-icon" src="{{ url_for('static', filename='favicon-dnv.png') }}" alt="Logo DNV"><p class="eyebrow">HỆ THỐNG QUẢN LÝ KHO</p>
+  <h1>Chào mừng trở lại</h1><p class="muted">Đăng nhập để tiếp tục quản lý kho hàng của bạn.</p>
+  <form method="post" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Tên đăng nhập<input name="username" autocomplete="username" required autofocus></label>
+    <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="button primary full">Đăng nhập <span>→</span></button>
+  </form>
+  <div class="login-foot">An toàn · Riêng tư · Đáng tin cậy</div>
+</section>
+{% endblock %}

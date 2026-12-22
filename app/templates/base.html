@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kho Hàng{% endblock %} | DNV Kho Hàng</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-dnv.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('main.dashboard') }}"><img class="brand-mark" src="{{ url_for('static', filename='favicon-dnv.png') }}" alt="Logo DNV"><span>Kho<span class="brand-light">Hàng</span><small>QUẢN LÝ KHO</small></span></a>
+  <div class="nav-label">TỔNG QUAN</div>
+  <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}"><span>▦</span> Tổng quan</a>
+  <div class="nav-label">DANH MỤC</div>
+  <a class="nav-link {% if request.endpoint == 'main.products' %}active{% endif %}" href="{{ url_for('main.products') }}"><span>▤</span> Mặt hàng</a>
+  <a class="nav-link {% if request.endpoint == 'main.categories' %}active{% endif %}" href="{{ url_for('main.categories') }}"><span>◫</span> Nhóm hàng</a>
+  <a class="nav-link {% if request.endpoint == 'main.warehouses' %}active{% endif %}" href="{{ url_for('main.warehouses') }}"><span>▧</span> Kho lưu trữ</a>
+  <a class="nav-link {% if request.endpoint == 'main.contacts' %}active{% endif %}" href="{{ url_for('main.contacts') }}"><span>♧</span> Nhà cung cấp / Khách hàng</a>
+  <div class="nav-label">NGHIỆP VỤ KHO</div>
+  <a class="nav-link {% if request.endpoint == 'main.new_movement' %}active{% endif %}" href="{{ url_for('main.new_movement') }}"><span>⇄</span> Nhập / Xuất / Chuyển</a>
+  <a class="nav-link {% if request.endpoint == 'main.movements' %}active{% endif %}" href="{{ url_for('main.movements') }}"><span>◷</span> Lịch sử giao dịch</a>
+  <a class="nav-link {% if request.endpoint == 'main.inventory' %}active{% endif %}" href="{{ url_for('main.inventory') }}"><span>▥</span> Tồn kho</a>
+  {% if current_user.role == 'admin' %}
+  <div class="nav-label">QUẢN TRỊ</div>
+  <a class="nav-link {% if request.endpoint == 'main.users' %}active{% endif %}" href="{{ url_for('main.users') }}"><span>♙</span> Tài khoản</a>
+  {% endif %}
+  <div class="sidebar-bottom"><div class="avatar">{{ current_user.username[:1]|upper }}</div><div class="user-info"><strong>{{ current_user.username }}</strong><small>{{ 'Quản trị viên' if current_user.role == 'admin' else 'Nhân viên kho' }}</small><a href="{{ url_for('auth.change_password') }}">Đổi mật khẩu</a></div><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="logout" title="Đăng xuất" aria-label="Đăng xuất">↪</button></form></div>
+</aside>
+{% endif %}
+<main class="{% if current_user.is_authenticated %}main-content{% else %}login-layout{% endif %}">
+  {% if current_user.is_authenticated %}<header class="topbar"><div><span class="topbar-title">{% block page_title %}Quản lý kho{% endblock %}</span><span class="topbar-date">{{ now().strftime('%d/%m/%Y') if now is defined else '' }}</span></div><div class="top-user"><span class="status-dot"></span> Đang hoạt động</div></header>{% endif %}
+  <div class="page-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="alerts">{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}<button type="button" onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+</body>
+</html>
