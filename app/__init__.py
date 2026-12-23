@@ -104,15 +104,22 @@ def create_app(test_config=None):
         raise RuntimeError("SECRET_KEY is required. Copy .env.example to .env and set a random secret.")
 
     if not app.config.get("SQLALCHEMY_DATABASE_URI"):
+        mysql_host = os.getenv("MYSQL_HOST", "127.0.0.1")
+        query = {"charset": "utf8mb4"}
+        if mysql_host not in ("127.0.0.1", "localhost"):
+            query["ssl_ca"] = "/etc/ssl/certs/ca-certificates.crt"
+            query["ssl_verify_cert"] = "true"
+
         app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
             "mysql+pymysql",
             username=os.getenv("MYSQL_USER", "root"),
             password=os.getenv("MYSQL_PASSWORD", ""),
-            host=os.getenv("MYSQL_HOST", "127.0.0.1"),
+            host=mysql_host,
             port=int(os.getenv("MYSQL_PORT", "3306")),
             database=os.getenv("MYSQL_DATABASE", "DNV_KHO"),
-            query={"charset": "utf8mb4"},
+            query=query,
         )
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
 
     db.init_app(app)
     login_manager.init_app(app)
